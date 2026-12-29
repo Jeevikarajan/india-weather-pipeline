@@ -1,0 +1,36 @@
+version: 2
+models:
+  - name: fct_city_hourly
+    description: Weather and air quality, one row per city per hour.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [city_id, observed_at]}
+    columns:
+      - name: city_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('cities'), field: city_id}
+      - name: observed_at
+        data_tests: [not_null]
+      - name: temperature_c
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: -30, max_value: 55}
+      - name: humidity_pct
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 100}
+      - name: pm2_5
+        data_tests:
+          # Warn only: a gap in air quality should not block the weather data.
+          - not_null:
+              config: {severity: warn}
+          - in_range:
+              arguments: {min_value: 0, max_value: 2000}
+  - name: fct_city_daily
+    description: Daily summary per city, with rolling PM2.5 and pollution rank.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [city_id, local_date]}

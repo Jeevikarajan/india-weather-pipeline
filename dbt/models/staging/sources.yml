@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: weather_hourly
+      - name: air_quality_hourly
+      - name: rejected_rows
+        description: Rows that failed the checks in pipeline/validate.py, with the reason.

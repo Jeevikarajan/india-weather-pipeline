@@ -1,0 +1,9 @@
+.env
+__pycache__/
+.pytest_cache/
+.venv/
+data/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+node_modules/

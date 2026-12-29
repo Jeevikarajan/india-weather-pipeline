@@ -1,0 +1,196 @@
+/* Colours are named by job. Dark mode only changes these values. */
+:root {
+  color-scheme: light dark;
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --text: #1b1f24;
+  --text-2: #59626c;
+  --line: #dde2e7;
+  --hover: rgb(27 31 36 / 6%);
+  --focus: #2370cd;
+
+  --pm: #f47230;
+  --temp: #257de0;
+  --temp-wash: #dbe9fa;
+
+  /* PM2.5 bands: one hue, light to dark */
+  --band-0: #fde2d2;
+  --band-1: #fabf9d;
+  --band-2: #f69663;
+  --band-3: #e2621f;
+  --band-4: #a9420d;
+  --band-5: #662504;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101317;
+    --surface: #191c20;
+    --text: #edf0f3;
+    --text-2: #a0a9b3;
+    --line: #2d333a;
+    --hover: rgb(237 240 243 / 8%);
+    --focus: #6aabf1;
+
+    --pm: #e76624;
+    --temp: #338ced;
+    --temp-wash: #1d3146;
+
+    /* On a dark page, more pollution is brighter */
+    --band-0: #3d2519;
+    --band-1: #6d3417;
+    --band-2: #a5491a;
+    --band-3: #e76624;
+    --band-4: #f6a172;
+    --band-5: #fddfcd;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.5 Hind, system-ui, sans-serif;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+h2 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+a { color: inherit; }
+code { background: var(--hover); padding: 2px 6px; border-radius: 4px; }
+.muted { color: var(--text-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 24px 24px 40px; }
+main { display: grid; gap: 16px; transition: opacity 0.15s; }
+.refreshing { opacity: 0.55; }
+footer { margin-top: 24px; font-size: 0.875rem; max-width: 70ch; }
+
+/* Header and filters */
+.masthead {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  align-items: center; justify-content: space-between; margin-bottom: 20px;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 12px; }
+select, .button {
+  font: inherit; font-weight: 500; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; min-height: 44px; padding: 0 12px; cursor: pointer;
+}
+.segments {
+  display: flex; margin: 0; padding: 3px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface);
+}
+.segments label { cursor: pointer; }
+.segments input { position: absolute; opacity: 0; }
+.segments span {
+  display: grid; place-items: center; min-height: 36px; padding: 0 12px;
+  border-radius: 6px; color: var(--text-2); font-weight: 500;
+}
+.segments span:hover { background: var(--hover); }
+.segments input:checked + span { background: var(--text); color: var(--surface); }
+.segments input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.notice {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 16px; margin-bottom: 16px;
+}
+
+/* Selected city */
+.summary, .panel, .grid-section, .table-section {
+  background: var(--surface); border-radius: 12px; padding: 24px; min-width: 0;
+}
+.summary { display: grid; grid-template-columns: 5fr 6fr; gap: 24px 48px; align-items: center; }
+.headline h2 .muted { font-size: 1rem; font-weight: 400; margin-left: 10px; }
+.hero { display: flex; align-items: center; gap: 16px; margin: 4px 0; }
+.hero strong { font-size: 5.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
+.hero span { color: var(--text-2); line-height: 1.35; }
+.hero b { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 1.25rem; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
+.tiles dt { color: var(--text-2); }
+.tiles dd { font-size: 1.75rem; font-weight: 600; line-height: 1.3; }
+.tiles small { font-size: 1rem; font-weight: 400; color: var(--text-2); }
+
+/* Charts */
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { display: flex; flex-direction: column; }
+.panel.wide { grid-column: 1 / -1; }
+.plot { height: 240px; margin-top: auto; padding-top: 12px; }
+.wide .plot { height: 300px; }
+.empty { display: grid; place-items: center; height: 100%; color: var(--text-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 0.875rem; color: var(--text-2); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.key { width: 16px; background: var(--key); }
+.key.bar { width: 12px; height: 12px; border-radius: 3px; }
+.key.line { height: 2px; }
+.key.dash { height: 0; background: none; border-top: 2px dashed var(--key); }
+.tooltip {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 14px; font-size: 0.875rem; color: var(--text-2);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
+}
+.tooltip div { display: flex; align-items: center; gap: 6px; }
+.tooltip i { width: 12px; height: 2px; }
+.tooltip strong { color: var(--text); font-size: 1rem; font-weight: 600; }
+
+/* PM2.5 bands */
+.swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.band-0 { background: var(--band-0); }
+.band-1 { background: var(--band-1); }
+.band-2 { background: var(--band-2); }
+.band-3 { background: var(--band-3); }
+.band-4 { background: var(--band-4); }
+.band-5 { background: var(--band-5); }
+.missing { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* City by day grid */
+.grid-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-bottom: 12px; }
+.grid-head .legend { align-self: end; }
+.city-grid button, .grid-axis {
+  display: grid; grid-template-columns: 124px minmax(0, 1fr) 44px; align-items: center; gap: 0 12px;
+  width: calc(100% + 24px); margin: 0 -12px; padding: 0 12px;
+}
+.city-grid button {
+  font: inherit; color: inherit; text-align: left; background: none;
+  border: 0; border-radius: 6px; height: 28px; cursor: pointer;
+}
+.city-grid button:hover { background: var(--hover); }
+.city-grid button[aria-pressed="true"] { background: var(--hover); font-weight: 600; }
+.city-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.city-value { text-align: right; font-variant-numeric: tabular-nums; }
+.cells { display: flex; height: 22px; }
+.cells i { flex: 1 1 0; min-width: 0; border-radius: 2px; background-clip: content-box; padding-right: 1px; }
+.grid-axis { margin-top: 6px; font-size: 0.875rem; }
+.grid-axis span:first-child { grid-column: 2; grid-row: 1; }
+.grid-axis span:last-child { grid-column: 2; grid-row: 1; justify-self: end; }
+
+/* Table */
+.table-section { padding: 0; }
+summary { padding: 16px 24px; font-weight: 500; cursor: pointer; border-radius: 12px; }
+.table-scroll { overflow: auto; max-height: 420px; padding: 0 24px 16px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-weight: 400; }
+th:first-child { text-align: left; padding-left: 0; }
+thead th { position: sticky; top: 0; background: var(--surface); color: var(--text-2); font-weight: 500; }
+
+/* Loading, empty and error screens */
+.message { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 12px; max-width: 520px; margin: auto; padding: 24px; }
+
+@media (max-width: 800px) {
+  .page { padding: 16px 12px 32px; }
+  .summary, .charts { grid-template-columns: minmax(0, 1fr); }
+  .summary, .panel, .grid-section { padding: 18px 16px; }
+  .hero strong { font-size: 4.5rem; }
+  .tiles { gap: 16px; }
+  .filters, .segments { width: 100%; }
+  .segments label { flex: 1; }
+  select { width: 100%; }
+  .city-grid button, .grid-axis { grid-template-columns: 114px minmax(0, 1fr) 32px; gap: 0 8px; }
+  .city-grid button { height: 36px; }
+  .cells i { padding-right: 0.5px; }
+}
+@media (prefers-reduced-motion: reduce) { main { transition: none; } }

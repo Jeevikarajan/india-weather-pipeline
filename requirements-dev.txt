@@ -1,0 +1,8 @@
+boto3
+fastapi
+httpx
+moto[s3]
+psycopg2-binary
+pytest
+requests
+uvicorn

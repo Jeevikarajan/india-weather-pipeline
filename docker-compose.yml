@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: weather
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      POSTGRES_DB: weather
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U weather -d airflow"]
+      interval: 5s
+      retries: 20
+
+  airflow:
+    build: {context: ., dockerfile: docker/airflow.Dockerfile}
+    command: standalone
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://weather:${POSTGRES_PASSWORD}@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # No login: fine on your laptop only, which is why the port is local.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      PYTHONPATH: /opt/airflow
+      WAREHOUSE_DSN: postgresql://weather:${POSTGRES_PASSWORD}@postgres/weather
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DBT_BIN: /home/airflow/dbt-venv/bin/dbt
+      DBT_TARGET_PATH: /tmp/dbt-target
+      DBT_LOG_PATH: /tmp/dbt-logs
+      RAW_STORE: ${RAW_STORE:-/opt/airflow/raw}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-south-1}
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./pipeline:/opt/airflow/pipeline:ro
+      - ./dbt:/opt/airflow/dbt:ro
+    ports: ["127.0.0.1:18080:8080"]
+
+  api:
+    build: {context: ., dockerfile: docker/api.Dockerfile}
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      WAREHOUSE_DSN: postgresql://weather:${POSTGRES_PASSWORD}@postgres/weather
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+    ports: ["127.0.0.1:8000:8000"]
+
+volumes:
+  pgdata:
